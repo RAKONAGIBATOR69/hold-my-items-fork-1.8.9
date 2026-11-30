@@ -1,0 +1,6 @@
+{
+  "name": "Hold My Items 1.8.9 Forge Port",
+  "description": "Minecraft 1.8.9 Forge port of Hold My Items - Reforged with Mixin hooks, 3D bucket models, and an interactive first-person animation simulator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

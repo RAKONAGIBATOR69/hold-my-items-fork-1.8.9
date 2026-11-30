@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "holdmyitems",
+    "name": "Hold My Items - Reforged (1.8.9 Port)",
+    "description": "Client-side Forge 1.8.9 port of Hold My Items - Reforged. Renders your player arm holding items, tools, blocks, and 3D buckets with physics-based swing, sword blocking, climbing, and swimming animations.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://modrinth.com/mod/hold-my-items-reforged",
+    "updateUrl": "",
+    "authorList": ["thesapling (Original)", "bene2212 (Reforged)", "1.8.9 Forge Backport"],
+    "credits": "MIT License. Original Fabric mod by thesapling, Forge Reforged by bene2212.",
+    "logoFile": "assets/holdmyitems/logo.png",
+    "screenshots": [],
+    "dependencies": []
+  }
+]

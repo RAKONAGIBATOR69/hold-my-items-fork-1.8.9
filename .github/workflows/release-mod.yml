@@ -1,0 +1,36 @@
+name: Publish 1.8.9 Mod Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify mod artifacts exist
+        run: |
+          ls -lh public/holdmyitems-reforged-1.8.9-2.0.0-1.8.9.jar \
+                 public/holdmyitems-1.8.9-mod-jar.zip \
+                 public/holdmyitems-1.8.9-forge-src.zip
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.0-1.8.9
+          name: Hold My Items Reforged — Minecraft 1.8.9 Forge (v2.0.0)
+          draft: false
+          prerelease: false
+          files: |
+            public/holdmyitems-reforged-1.8.9-2.0.0-1.8.9.jar
+            public/holdmyitems-1.8.9-mod-jar.zip
+            public/holdmyitems-1.8.9-forge-src.zip
