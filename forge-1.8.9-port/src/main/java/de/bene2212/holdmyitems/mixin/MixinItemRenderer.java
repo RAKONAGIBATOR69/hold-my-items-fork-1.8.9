@@ -5,8 +5,6 @@ import de.bene2212.holdmyitems.config.HoldMyItemsConfig;
 import de.bene2212.holdmyitems.util.EaseMath;
 import de.bene2212.holdmyitems.util.RenderHelper189;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockRedstoneComparator;
-import net.minecraft.block.BlockRedstoneRepeater;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
@@ -165,18 +163,18 @@ public abstract class MixinItemRenderer {
         float secDt = (float) realDt;
 
         // Per-item weight determines inertia & follow-through
-        float itemWeight = 1.0F;
+        float itemWeight = 0.90F;
         if (hasItem) {
             if (RenderHelper189.isBucket(stack)) {
-                itemWeight = 1.40F;
-            } else if (RenderHelper189.isAxe(stack)) {
                 itemWeight = 1.35F;
+            } else if (RenderHelper189.isAxe(stack)) {
+                itemWeight = 1.30F;
             } else if (RenderHelper189.isPickaxe(stack)) {
-                itemWeight = 1.15F;
+                itemWeight = 1.10F;
             } else if (RenderHelper189.isSword(stack)) {
-                itemWeight = 0.90F;
+                itemWeight = 0.88F;
             } else if (RenderHelper189.isThrowable(stack) || RenderHelper189.isHoe(stack)) {
-                itemWeight = 0.80F;
+                itemWeight = 0.78F;
             }
         } else {
             itemWeight = 0.75F;
@@ -188,8 +186,8 @@ public abstract class MixinItemRenderer {
         double accelX = 0.0D;
         double accelZ = 0.0D;
         if (this.hmi$hasPrevFrame) {
-            frameDeltaYaw = EaseMath.clamp(EaseMath.wrapDegrees(player.rotationYawHead - this.hmi$lastYaw), -14.0F, 14.0F);
-            frameDeltaPitch = EaseMath.clamp(player.rotationPitch - this.hmi$lastPitch, -14.0F, 14.0F);
+            frameDeltaYaw = EaseMath.clamp(EaseMath.wrapDegrees(player.rotationYawHead - this.hmi$lastYaw), -10.0F, 10.0F);
+            frameDeltaPitch = EaseMath.clamp(player.rotationPitch - this.hmi$lastPitch, -10.0F, 10.0F);
             accelX = player.motionX - this.hmi$lastMotionX;
             accelZ = player.motionZ - this.hmi$lastMotionZ;
         }
@@ -204,31 +202,31 @@ public abstract class MixinItemRenderer {
         double speedSq = player.motionX * player.motionX + player.motionZ * player.motionZ;
         double horizontalSpeed = Math.sqrt(speedSq);
         float walkTarget = (player.onGround && !player.isInWater())
-            ? EaseMath.clamp((float) (horizontalSpeed / 0.14D), 0.0F, 1.35F)
+            ? EaseMath.clamp((float) (horizontalSpeed / 0.14D), 0.0F, 1.30F)
             : 0.0F;
         this.hmi$walkBlend += (walkTarget - this.hmi$walkBlend) * Math.min(1.0F, secDt * 9.0F);
-        this.hmi$walkPhase += secDt * (5.5F + 6.5F * this.hmi$walkBlend);
+        this.hmi$walkPhase += secDt * (5.5F + 6.0F * this.hmi$walkBlend);
 
         float strafeTarget = EaseMath.clamp(player.moveStrafing, -1.0F, 1.0F);
         this.hmi$strafeTilt += (strafeTarget - this.hmi$strafeTilt) * Math.min(1.0F, secDt * 10.0F);
 
-        // Camera turn spring inertia
-        this.hmi$camVelYaw -= frameDeltaYaw * 0.42F * itemWeight;
-        this.hmi$camVelPitch -= frameDeltaPitch * 0.38F * itemWeight;
-        this.hmi$camVelYaw += (-85.0F * this.hmi$camSwayYaw - 11.5F * this.hmi$camVelYaw) * secDt;
-        this.hmi$camVelPitch += (-85.0F * this.hmi$camSwayPitch - 11.5F * this.hmi$camVelPitch) * secDt;
-        this.hmi$camSwayYaw = EaseMath.clamp(this.hmi$camSwayYaw + this.hmi$camVelYaw * secDt, -14.0F, 14.0F);
-        this.hmi$camSwayPitch = EaseMath.clamp(this.hmi$camSwayPitch + this.hmi$camVelPitch * secDt, -12.0F, 12.0F);
+        // Camera turn spring inertia (controlled & responsive)
+        this.hmi$camVelYaw -= frameDeltaYaw * 0.34F * itemWeight;
+        this.hmi$camVelPitch -= frameDeltaPitch * 0.30F * itemWeight;
+        this.hmi$camVelYaw += (-95.0F * this.hmi$camSwayYaw - 12.5F * this.hmi$camVelYaw) * secDt;
+        this.hmi$camVelPitch += (-95.0F * this.hmi$camSwayPitch - 12.5F * this.hmi$camVelPitch) * secDt;
+        this.hmi$camSwayYaw = EaseMath.clamp(this.hmi$camSwayYaw + this.hmi$camVelYaw * secDt, -8.5F, 8.5F);
+        this.hmi$camSwayPitch = EaseMath.clamp(this.hmi$camSwayPitch + this.hmi$camVelPitch * secDt, -7.5F, 7.5F);
 
         // Jump, fall & landing weight spring
         if (!this.hmi$wasOnGround && player.onGround) {
-            this.hmi$fallVel -= 0.72F * itemWeight;
-            this.hmi$liquidBounceVel -= 0.45F;
+            this.hmi$fallVel -= 0.52F * itemWeight;
+            this.hmi$liquidBounceVel -= 0.42F;
         }
         this.hmi$wasOnGround = player.onGround;
-        float airTarget = player.onGround ? 0.0F : EaseMath.clamp((float) (-player.motionY * 0.16D), -0.10F, 0.12F);
-        this.hmi$fallVel += (110.0F * (airTarget - this.hmi$fallOffset) - 13.0F * this.hmi$fallVel) * secDt;
-        this.hmi$fallOffset = EaseMath.clamp(this.hmi$fallOffset + this.hmi$fallVel * secDt, -0.14F, 0.14F);
+        float airTarget = player.onGround ? 0.0F : EaseMath.clamp((float) (-player.motionY * 0.12D), -0.07F, 0.08F);
+        this.hmi$fallVel += (120.0F * (airTarget - this.hmi$fallOffset) - 14.0F * this.hmi$fallVel) * secDt;
+        this.hmi$fallOffset = EaseMath.clamp(this.hmi$fallOffset + this.hmi$fallVel * secDt, -0.09F, 0.09F);
 
         // Squishy block/item spring physics
         this.hmi$vertVelocityYSlime -= 0.12F * this.hmi$vertAngleYSlime * dt;
@@ -244,22 +242,22 @@ public abstract class MixinItemRenderer {
         );
 
         // Subtle global hand micro-motion, walk sway & camera inertia
-        float idleBreathX = 0.006F * EaseMath.cos(this.hmi$idleTime * 1.15F);
-        float idleBreathY = 0.008F * EaseMath.sin(this.hmi$idleTime * 1.75F);
-        float idleWristTilt = 1.1F * EaseMath.sin(this.hmi$idleTime * 1.35F);
+        float idleBreathX = 0.005F * EaseMath.cos(this.hmi$idleTime * 1.15F);
+        float idleBreathY = 0.007F * EaseMath.sin(this.hmi$idleTime * 1.75F);
+        float idleWristTilt = 0.9F * EaseMath.sin(this.hmi$idleTime * 1.35F);
 
-        float walkBobX = 0.022F * this.hmi$walkBlend * EaseMath.sin(this.hmi$walkPhase);
-        float walkBobY = -0.020F * this.hmi$walkBlend * Math.abs(EaseMath.cos(this.hmi$walkPhase));
-        float walkRoll = 2.6F * this.hmi$walkBlend * EaseMath.sin(this.hmi$walkPhase) + 3.2F * this.hmi$strafeTilt;
+        float walkBobX = 0.018F * this.hmi$walkBlend * EaseMath.sin(this.hmi$walkPhase);
+        float walkBobY = -0.016F * this.hmi$walkBlend * Math.abs(EaseMath.cos(this.hmi$walkPhase));
+        float walkRoll = 2.0F * this.hmi$walkBlend * EaseMath.sin(this.hmi$walkPhase) + 2.4F * this.hmi$strafeTilt;
 
         if (!player.isUsingItem()) {
             GlStateManager.translate(
-                idleBreathX + walkBobX - this.hmi$camSwayYaw * 0.0045F,
-                idleBreathY + walkBobY + this.hmi$fallOffset + this.hmi$camSwayPitch * 0.0040F,
+                idleBreathX + walkBobX - this.hmi$camSwayYaw * 0.0038F,
+                idleBreathY + walkBobY + this.hmi$fallOffset + this.hmi$camSwayPitch * 0.0035F,
                 0.0F
             );
-            GlStateManager.rotate(this.hmi$camSwayYaw * 0.85F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotate(this.hmi$camSwayPitch * 0.75F + idleWristTilt, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(this.hmi$camSwayYaw * 0.72F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(this.hmi$camSwayPitch * 0.65F + idleWristTilt, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate(walkRoll, 0.0F, 0.0F, 1.0F);
         }
 
@@ -272,33 +270,33 @@ public abstract class MixinItemRenderer {
             this.hmi$left = !this.hmi$left;
         }
 
-        // CS-style inspect / knife-spin curves
+        // Sleek CS-style inspect / spin curves
         float inspectP = HoldMyItemsMod.inspectActive && !player.isUsingItem() && swingProgress == 0.0F
             ? EaseMath.clamp(HoldMyItemsMod.inspectProgress, 0.0F, 1.0F)
             : 0.0F;
         float inspectLift = 0.0F;
         float inspectSpin = 0.0F;
         float inspectFlick = 0.0F;
-        float inspectTurn = 0.0F;
+        float inspectHoldTilt = 0.0F;
         if (inspectP > 0.0F) {
             if (inspectP < 0.18F) {
                 inspectLift = EaseMath.easeOutCubic(inspectP / 0.18F);
-            } else if (inspectP <= 0.80F) {
+            } else if (inspectP <= 0.78F) {
                 inspectLift = 1.0F;
             } else {
-                inspectLift = 1.0F - EaseMath.easeInOutCubic((inspectP - 0.80F) / 0.20F);
+                inspectLift = 1.0F - EaseMath.easeInOutCubic((inspectP - 0.78F) / 0.22F);
             }
 
-            float spinPhase = EaseMath.clamp(inspectP / 0.48F, 0.0F, 1.0F);
+            float spinPhase = EaseMath.clamp(inspectP / 0.45F, 0.0F, 1.0F);
             inspectSpin = EaseMath.easeOutCubic(spinPhase);
             inspectFlick = EaseMath.sin(spinPhase * 3.1415927F);
 
-            if (inspectP > 0.38F && inspectP < 0.64F) {
-                inspectTurn = 0.5F * EaseMath.easeInOutCubic((inspectP - 0.38F) / 0.26F);
-            } else if (inspectP >= 0.64F && inspectP < 0.74F) {
-                inspectTurn = 0.5F;
-            } else if (inspectP >= 0.74F) {
-                inspectTurn = 0.5F + 0.5F * EaseMath.easeInOutCubic((inspectP - 0.74F) / 0.26F);
+            if (inspectP > 0.34F && inspectP < 0.56F) {
+                inspectHoldTilt = EaseMath.easeInOutCubic((inspectP - 0.34F) / 0.22F);
+            } else if (inspectP >= 0.56F && inspectP < 0.76F) {
+                inspectHoldTilt = 1.0F;
+            } else if (inspectP >= 0.76F) {
+                inspectHoldTilt = 1.0F - EaseMath.easeInOutCubic((inspectP - 0.76F) / 0.24F);
             }
         }
 
@@ -355,9 +353,9 @@ public abstract class MixinItemRenderer {
             if (!player.isInvisible()) {
                 if ((player.onGround || !player.isOnLadder()) && !isSwimming) {
                     if (inspectP > 0.0F) {
-                        GlStateManager.translate(-0.18F * inspectLift, 0.16F * inspectLift, -0.15F * inspectLift);
-                        GlStateManager.rotate(24.0F * inspectLift, 0.0F, 1.0F, 0.0F);
-                        GlStateManager.rotate(22.0F * inspectFlick, 0.0F, 0.0F, 1.0F);
+                        GlStateManager.translate(-0.16F * inspectLift, 0.14F * inspectLift, -0.12F * inspectLift);
+                        GlStateManager.rotate(20.0F * inspectLift, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotate(16.0F * inspectFlick, 0.0F, 0.0F, 1.0F);
                     }
                     GlStateManager.translate(0.0D, 0.2D * swingRot, 0.15D * swingRot);
                     GlStateManager.translate(0.1D * swing, 0.15D * swing, -0.45D * swing);
@@ -386,45 +384,41 @@ public abstract class MixinItemRenderer {
             boolean isShovel = RenderHelper189.isShovel(stack);
             boolean isHoe = RenderHelper189.isHoe(stack);
             boolean isThrowable = RenderHelper189.isThrowable(stack);
+            boolean isTool = RenderHelper189.isToolOrWeapon(stack);
 
-            // Distinct swing arcs per tool/item class
+            // Distinct realistic swing arcs per tool/item class
             if (swingProgress > 0.0F) {
                 if (isSword) {
                     float dir = this.hmi$left ? 1.0F : -1.0F;
-                    GlStateManager.translate(0.75D * swingRot, 0.28D * swingRot, -0.52D * swing);
-                    GlStateManager.rotate(18.0F * swingRot * dir, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(22.0F * swingRot, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotate(-68.0F * swingRot, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.rotate(-44.0F * swing, 1.0F, 0.0F, 0.0F);
-                } else if (isAxe) {
-                    // Heavy woodcutter chop arc
-                    GlStateManager.translate(0.90D * swingRot, 0.36D * swingRot, -0.45D * swing);
-                    GlStateManager.rotate(14.0F * swingRot, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(28.0F * swingRot, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotate(-82.0F * swingRot, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.rotate(-36.0F * swing, 1.0F, 0.0F, 0.0F);
-                } else if (isPickaxe) {
-                    // Forward mining strike arc
-                    GlStateManager.translate(0.18D * swingRot, 0.22D * swingRot, -0.58D * swing);
-                    GlStateManager.rotate(-12.0F * swingRot, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(34.0F * swingRot, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotate(-28.0F * swingRot, 0.0F, 0.0F, 1.0F);
-                    GlStateManager.rotate(-52.0F * swing, 1.0F, 0.0F, 0.0F);
-                } else if (isShovel) {
-                    GlStateManager.translate(0.0D, 0.15D * swingRot, -0.25D * swingRot);
-                    GlStateManager.translate(0.0D, 0.0D, -0.22D * swing);
-                    GlStateManager.rotate(15.0F * swingRot, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(-35.0F * swingRot, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotate(30.0F * swing, 1.0F, 0.0F, 0.0F);
-                } else if (isBucket) {
-                    // Gentle scoop/pour forward tilt when using or swinging a bucket
-                    GlStateManager.translate(0.08D * swingRot, 0.05D * swingRot, -0.28D * swing);
-                    GlStateManager.rotate(-22.0F * swing, 1.0F, 0.0F, 0.0F);
-                } else if (RenderHelper189.isToolOrWeapon(stack) && stack.getItemUseAction() != EnumAction.BLOCK) {
-                    GlStateManager.translate(0.1D * swingRot, 0.1D * swingRot, -0.5D * swing);
-                    GlStateManager.rotate(30.0F * swingRot, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotate(-20.0F * swingRot, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.translate(0.72D * swingRot, 0.26D * swingRot, -0.48D * swing);
+                    GlStateManager.rotate(14.0F * swingRot * dir, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(20.0F * swingRot, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(-64.0F * swingRot, 0.0F, 0.0F, 1.0F);
                     GlStateManager.rotate(-40.0F * swing, 1.0F, 0.0F, 0.0F);
+                } else if (isAxe) {
+                    GlStateManager.translate(0.82D * swingRot, 0.30D * swingRot, -0.44D * swing);
+                    GlStateManager.rotate(12.0F * swingRot, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(24.0F * swingRot, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(-72.0F * swingRot, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotate(-34.0F * swing, 1.0F, 0.0F, 0.0F);
+                } else if (isPickaxe) {
+                    GlStateManager.translate(0.16D * swingRot, 0.18D * swingRot, -0.52D * swing);
+                    GlStateManager.rotate(-8.0F * swingRot, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(28.0F * swingRot, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(-22.0F * swingRot, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotate(-44.0F * swing, 1.0F, 0.0F, 0.0F);
+                } else if (isShovel) {
+                    GlStateManager.translate(0.08D * swingRot, 0.14D * swingRot, -0.35D * swing);
+                    GlStateManager.rotate(12.0F * swingRot, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(-38.0F * swing, 1.0F, 0.0F, 0.0F);
+                } else if (isBucket) {
+                    GlStateManager.translate(0.04D * swingRot, 0.04D * swingRot, -0.20D * swing);
+                    GlStateManager.rotate(-16.0F * swing, 1.0F, 0.0F, 0.0F);
+                } else if (isTool && stack.getItemUseAction() != EnumAction.BLOCK) {
+                    GlStateManager.translate(0.1D * swingRot, 0.1D * swingRot, -0.46D * swing);
+                    GlStateManager.rotate(28.0F * swingRot, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(-18.0F * swingRot, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotate(-38.0F * swing, 1.0F, 0.0F, 0.0F);
                 } else {
                     GlStateManager.translate(0.1D * swingRot, 0.1D * swingRot, -0.1D * swing);
                     GlStateManager.rotate(30.0F * swingRot, 1.0F, 0.0F, 0.0F);
@@ -504,29 +498,26 @@ public abstract class MixinItemRenderer {
                     this.transformFirstPersonItem(equipProgress, swingProgress);
                 }
             } else {
-                // Distinct arm + wrist grip stance per item type
+                // Grounded, realistic arm posture per item type (hand always keeps grip!)
                 if (isSword) {
-                    GlStateManager.translate(-0.04D, -0.14D, -0.04D);
-                    GlStateManager.rotate(8.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(-6.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.translate(-0.03D, -0.12D, -0.04D);
+                    GlStateManager.rotate(4.0F, 0.0F, 1.0F, 0.0F);
                 } else if (isAxe) {
-                    // Wider, heavier chopping grip
-                    GlStateManager.translate(0.06D, -0.06D, 0.03D);
-                    GlStateManager.rotate(12.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(-14.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.translate(0.03D, -0.04D, 0.02D);
+                    GlStateManager.rotate(6.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(-6.0F, 0.0F, 0.0F, 1.0F);
                 } else if (isPickaxe) {
-                    // Forward-angled mining grip
-                    GlStateManager.translate(-0.02D, 0.04D, -0.05D);
-                    GlStateManager.rotate(-8.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(12.0F, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.translate(-0.02D, 0.03D, -0.03D);
+                    GlStateManager.rotate(-4.0F, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(6.0F, 1.0F, 0.0F, 0.0F);
+                } else if (isShovel) {
+                    GlStateManager.translate(0.02D, -0.02D, -0.02D);
                 } else if (isBucket) {
-                    // Relaxed carrying grip so fingers hold the top bucket handle
-                    GlStateManager.translate(-0.06D, -0.04D, -0.12D);
-                    GlStateManager.rotate(-12.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(-10.0F, 1.0F, 0.0F, 0.0F);
+                    // Lift carrying arm clearly into lower-right view so bucket body & liquid show!
+                    GlStateManager.translate(-0.18D, 0.26D, -0.18D);
+                    GlStateManager.rotate(8.0F, 0.0F, 1.0F, 0.0F);
                 } else if (isThrowable) {
-                    GlStateManager.translate(-0.03D, 0.03D, -0.04D);
-                    GlStateManager.rotate(-10.0F, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.translate(-0.02D, 0.02D, -0.03D);
                 } else if (stack.getItemUseAction() == EnumAction.BLOCK) {
                     GlStateManager.translate(0.0D, -0.2D, 0.0D);
                 }
@@ -534,13 +525,13 @@ public abstract class MixinItemRenderer {
                 if (inspectP > 0.0F) {
                     float breath = EaseMath.sin(inspectP * 6.2831855F * 1.5F);
                     GlStateManager.translate(
-                        -0.26F * inspectLift,
-                        0.14F * inspectLift + 0.015F * breath * inspectLift,
-                        -0.16F * inspectLift
+                        -0.20F * inspectLift,
+                        0.12F * inspectLift + 0.010F * breath * inspectLift,
+                        -0.14F * inspectLift
                     );
-                    GlStateManager.rotate(22.0F * inspectLift, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(-14.0F * inspectLift, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.rotate(20.0F * inspectFlick, 0.0F, 0.0F, 1.0F);
+                    GlStateManager.rotate(16.0F * inspectLift, 0.0F, 1.0F, 0.0F);
+                    GlStateManager.rotate(-10.0F * inspectLift, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(12.0F * inspectFlick, 0.0F, 0.0F, 1.0F);
                 }
 
                 GlStateManager.translate(1.0D, -equipProgress * 0.3D, 0.3D);
@@ -558,15 +549,6 @@ public abstract class MixinItemRenderer {
             GlStateManager.rotate(-65.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(10.0F, 1.0F, 0.0F, 0.0F);
 
-            if (inspectP > 0.0F) {
-                int spins = Math.max(1, HoldMyItemsConfig.inspectSpins);
-                GlStateManager.translate(0.0F, 0.06F * inspectLift, 0.0F);
-                GlStateManager.rotate(360.0F * spins * inspectSpin, 0.0F, 0.0F, 1.0F);
-                GlStateManager.rotate(28.0F * inspectFlick, 1.0F, 0.0F, 0.0F);
-                GlStateManager.rotate(360.0F * inspectTurn, 0.0F, 1.0F, 0.0F);
-                GlStateManager.rotate(-16.0F * inspectLift, 1.0F, 0.0F, 0.0F);
-            }
-
             if (RenderHelper189.isCarpet(stack)) {
                 GlStateManager.translate(0.2D, -0.1D, 0.0D);
             }
@@ -580,20 +562,20 @@ public abstract class MixinItemRenderer {
                 float localRightAccel = (float) (accelX * cosYaw + accelZ * sinYaw);
 
                 // 1) Suspended handle pendulum spring-damper
-                float swingImpulse = swingProgress > 0.0F ? 18.0F * swing * secDt : 0.0F;
+                float swingImpulse = swingProgress > 0.0F ? 14.0F * swing * secDt : 0.0F;
                 float targetPendulumX = EaseMath.clamp(
-                    -pitch * 0.42F - (float) (horizontalSpeed * 22.0D) + this.hmi$fallOffset * 85.0F,
-                    -32.0F,
-                    32.0F
+                    -pitch * 0.36F - (float) (horizontalSpeed * 18.0D) + this.hmi$fallOffset * 70.0F,
+                    -26.0F,
+                    26.0F
                 );
-                float targetPendulumZ = EaseMath.clamp(this.hmi$strafeTilt * 10.0F, -18.0F, 18.0F);
+                float targetPendulumZ = EaseMath.clamp(this.hmi$strafeTilt * 8.0F, -14.0F, 14.0F);
 
-                this.hmi$bucketVelX += (frameDeltaPitch * 1.4F + localForwardAccel * 420.0F + swingImpulse);
-                this.hmi$bucketVelZ += (-frameDeltaYaw * 1.6F + localRightAccel * 420.0F);
+                this.hmi$bucketVelX += (frameDeltaPitch * 1.2F + localForwardAccel * 340.0F + swingImpulse);
+                this.hmi$bucketVelZ += (-frameDeltaYaw * 1.4F + localRightAccel * 340.0F);
                 this.hmi$bucketVelX += (58.0F * (targetPendulumX - this.hmi$bucketAngleX) - 7.5F * this.hmi$bucketVelX) * secDt;
                 this.hmi$bucketVelZ += (58.0F * (targetPendulumZ - this.hmi$bucketAngleZ) - 7.5F * this.hmi$bucketVelZ) * secDt;
-                this.hmi$bucketAngleX = EaseMath.clamp(this.hmi$bucketAngleX + this.hmi$bucketVelX * secDt, -42.0F, 42.0F);
-                this.hmi$bucketAngleZ = EaseMath.clamp(this.hmi$bucketAngleZ + this.hmi$bucketVelZ * secDt, -42.0F, 42.0F);
+                this.hmi$bucketAngleX = EaseMath.clamp(this.hmi$bucketAngleX + this.hmi$bucketVelX * secDt, -34.0F, 34.0F);
+                this.hmi$bucketAngleZ = EaseMath.clamp(this.hmi$bucketAngleZ + this.hmi$bucketVelZ * secDt, -34.0F, 34.0F);
 
                 // 2) Internal fluid slosh spring-damper (lava is heavier/more viscous than water/milk)
                 boolean isLava = stack.getItem() == Items.lava_bucket;
@@ -613,18 +595,26 @@ public abstract class MixinItemRenderer {
                 this.hmi$liquidBounce = EaseMath.clamp(this.hmi$liquidBounce + this.hmi$liquidBounceVel * secDt, -0.055F, 0.055F);
                 this.hmi$liquidWavePhase += secDt * (isLava ? 3.2F : 6.4F);
 
-                // Align hand palm around top handle (pivot y=15/16 -> +0.2975 scaled by 0.68)
-                GlStateManager.translate(0.05D, -0.14D, -0.10D);
-                GlStateManager.rotate(72.0F, 0.0F, 1.0F, 0.0F);
-                GlStateManager.rotate(-16.0F, 0.0F, 0.0F, 1.0F);
-                GlStateManager.rotate(-68.0F, 1.0F, 0.0F, 0.0F);
+                // Align to upright camera space (same proven 3-axis chain as 3D blocks)
+                GlStateManager.rotate(-25.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotate(5.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotate(-25.0F, 0.0F, 0.0F, 1.0F);
 
-                // Apply pendulum rotation right at the handle grip pivot
+                // Position handle grip right in the hand fingers, angled slightly so top & sloshing liquid are visible
+                GlStateManager.translate(0.14D, 0.10D, 0.08D);
+                GlStateManager.rotate(18.0F, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotate(-16.0F, 0.0F, 1.0F, 0.0F);
+
+                if (inspectP > 0.0F) {
+                    GlStateManager.rotate(20.0F * inspectHoldTilt, 1.0F, 0.0F, 0.0F);
+                    GlStateManager.rotate(24.0F * inspectHoldTilt, 0.0F, 1.0F, 0.0F);
+                }
+
+                // Pendulum swing around the handle grip pivot (top of 0.58-scaled bucket is +0.254 above center)
                 GlStateManager.rotate(this.hmi$bucketAngleX, 1.0F, 0.0F, 0.0F);
                 GlStateManager.rotate(this.hmi$bucketAngleZ, 0.0F, 0.0F, 1.0F);
-                GlStateManager.translate(0.0D, -0.2975D, 0.0D);
+                GlStateManager.translate(0.0D, -0.23D, 0.0D);
 
-                // Render empty 3D iron bucket shell (with handle) + dynamic sloshing fluid inside
                 RenderHelper.enableStandardItemLighting();
                 this.renderItem(player, this.hmi$emptyBucketShell, ItemCameraTransforms.TransformType.FIRST_PERSON);
                 RenderHelper.disableStandardItemLighting();
@@ -660,11 +650,18 @@ public abstract class MixinItemRenderer {
                     GlStateManager.rotate(5.0F + this.hmi$swingAngleX * 0.35F, 1.0F, 0.0F, 0.0F);
                     GlStateManager.rotate(75.0F, 0.0F, 0.0F, 1.0F);
                     GlStateManager.translate(0.2D, 0.2D, 0.05D);
+                    if (inspectP > 0.0F) {
+                        GlStateManager.rotate(22.0F * inspectHoldTilt, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotate(18.0F * inspectHoldTilt, 0.0F, 1.0F, 0.0F);
+                    }
                 } else if (RenderHelper189.isFlatPlacedBlockItem(stack)) {
                     GlStateManager.translate(0.0D, 0.0D, -0.1D);
                     GlStateManager.rotate(-5.0F, 0.0F, 1.0F, 0.0F);
                     GlStateManager.rotate(15.0F, 1.0F, 0.0F, 0.0F);
                     GlStateManager.rotate(75.0F, 0.0F, 0.0F, 1.0F);
+                    if (inspectP > 0.0F) {
+                        GlStateManager.rotate(26.0F * inspectHoldTilt, 0.0F, 1.0F, 0.0F);
+                    }
                 } else {
                     GlStateManager.rotate(-25.0F, 0.0F, 1.0F, 0.0F);
                     GlStateManager.rotate(5.0F, 1.0F, 0.0F, 0.0F);
@@ -681,6 +678,11 @@ public abstract class MixinItemRenderer {
                         GlStateManager.rotate(20.0F, 0.0F, 1.0F, 0.0F);
                         GlStateManager.translate(0.25D, 0.1D, 0.1D);
                         GlStateManager.scale(0.32F, 0.32F, 0.32F);
+
+                        if (inspectP > 0.0F) {
+                            GlStateManager.rotate(32.0F * inspectHoldTilt, 0.0F, 1.0F, 0.0F);
+                            GlStateManager.rotate(14.0F * inspectHoldTilt, 1.0F, 0.0F, 0.0F);
+                        }
 
                         if (RenderHelper189.isSquishyItemOrBlock(stack)) {
                             this.hmi$vertVelocityYSlime += swingProgress * 0.03F * dt;
@@ -715,8 +717,8 @@ public abstract class MixinItemRenderer {
                     }
                 }
             } else {
-                // Non-block items & distinct tool grip orientations
-                if (!RenderHelper189.isToolOrWeapon(stack) && !HoldMyItemsConfig.mb3dCompat) {
+                // Non-block items & realistic tool grips
+                if (!isTool && !HoldMyItemsConfig.mb3dCompat) {
                     GlStateManager.rotate(5.0F, 0.0F, 1.0F, 0.0F);
                     GlStateManager.rotate(15.0F, 1.0F, 0.0F, 0.0F);
                     GlStateManager.rotate(75.0F, 0.0F, 0.0F, 1.0F);
@@ -724,8 +726,13 @@ public abstract class MixinItemRenderer {
                     GlStateManager.scale(0.7F, 0.7F, 0.7F);
 
                     if (isThrowable) {
-                        GlStateManager.translate(0.04D, 0.08D, -0.06D);
-                        GlStateManager.rotate(-14.0F, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.translate(0.02D, 0.04D, -0.04D);
+                    }
+
+                    if (inspectP > 0.0F) {
+                        // Sleek wrist-turn inspection for food/pearls/items
+                        GlStateManager.rotate(32.0F * inspectHoldTilt, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotate(-14.0F * inspectHoldTilt, 1.0F, 0.0F, 0.0F);
                     }
 
                     if (RenderHelper189.isSquishyItemOrBlock(stack)) {
@@ -738,39 +745,47 @@ public abstract class MixinItemRenderer {
                     }
                 }
 
-                if (RenderHelper189.isToolOrWeapon(stack)) {
+                if (isTool) {
                     if (isSword) {
-                        // Combat-ready angled blade grip
-                        GlStateManager.rotate(14.0F, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.rotate(8.0F, 0.0F, 0.0F, 1.0F);
-                        GlStateManager.rotate(-62.0F * swing, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.translate(0.0D, 0.1D * swing, -0.1D * swing);
-                    } else if (isAxe) {
-                        // Heavy axe grip: tilted outward, lower haft hold, deep chop
-                        GlStateManager.translate(0.02D, -0.04D, 0.04D);
-                        GlStateManager.rotate(16.0F, 0.0F, 1.0F, 0.0F);
-                        GlStateManager.rotate(-14.0F, 0.0F, 0.0F, 1.0F);
-                        GlStateManager.rotate(-10.0F, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.rotate(-72.0F * swing, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.translate(0.0D, 0.06D * swing, -0.12D * swing);
-                    } else if (isPickaxe) {
-                        // Mining grip: head pitched forward toward blocks
-                        GlStateManager.translate(-0.02D, 0.03D, -0.03D);
-                        GlStateManager.rotate(-12.0F, 0.0F, 1.0F, 0.0F);
-                        GlStateManager.rotate(20.0F, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.rotate(-8.0F, 0.0F, 0.0F, 1.0F);
-                        GlStateManager.rotate(-54.0F * swing, 1.0F, 0.0F, 0.0F);
+                        // Natural upright duelist grip aligned with palm
+                        GlStateManager.rotate(6.0F, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotate(-6.0F, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotate(-58.0F * swing, 1.0F, 0.0F, 0.0F);
                         GlStateManager.translate(0.0D, 0.08D * swing, -0.08D * swing);
+                    } else if (isAxe) {
+                        // Heavy axe held naturally in fist with slight outward blade cant
+                        GlStateManager.translate(0.02D, -0.02D, 0.02D);
+                        GlStateManager.rotate(8.0F, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotate(-8.0F, 0.0F, 0.0F, 1.0F);
+                        GlStateManager.rotate(-66.0F * swing, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.translate(0.0D, 0.05D * swing, -0.10D * swing);
+                    } else if (isPickaxe) {
+                        // Mining grip: head angled slightly forward
+                        GlStateManager.rotate(-6.0F, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotate(10.0F, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotate(-52.0F * swing, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.translate(0.0D, 0.06D * swing, -0.08D * swing);
                     } else if (isShovel) {
-                        GlStateManager.rotate(-80.0F * swingRot, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.rotate(30.0F * swing, 1.0F, 0.0F, 0.0F);
+                        // Upright spade grip (no sideways 90-degree flip!)
+                        GlStateManager.rotate(-12.0F, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotate(4.0F, 0.0F, 0.0F, 1.0F);
+                        GlStateManager.rotate(-42.0F * swing, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.translate(0.0D, 0.05D * swing, -0.06D * swing);
                     } else if (isHoe) {
-                        GlStateManager.rotate(14.0F, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.rotate(-12.0F, 0.0F, 0.0F, 1.0F);
-                        GlStateManager.rotate(-35.0F * swing, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotate(8.0F, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotate(-6.0F, 0.0F, 0.0F, 1.0F);
+                        GlStateManager.rotate(-34.0F * swing, 1.0F, 0.0F, 0.0F);
                     } else if (stack.getItemUseAction() != EnumAction.BLOCK) {
                         GlStateManager.rotate(-25.0F * swing, 1.0F, 0.0F, 0.0F);
                         GlStateManager.translate(0.0D, 0.05D * swing, -0.05D * swing);
+                    }
+
+                    // Clean CS-style knife/tool spin right in the hand grip plane
+                    if (inspectP > 0.0F) {
+                        int spins = Math.max(1, HoldMyItemsConfig.inspectSpins);
+                        GlStateManager.rotate(360.0F * spins * inspectSpin, 1.0F, 0.0F, 0.0F);
+                        GlStateManager.rotate(38.0F * inspectHoldTilt, 0.0F, 1.0F, 0.0F);
+                        GlStateManager.rotate(-14.0F * inspectHoldTilt, 0.0F, 0.0F, 1.0F);
                     }
                 }
 
@@ -786,12 +801,6 @@ public abstract class MixinItemRenderer {
 
                 if (HoldMyItemsConfig.mb3dCompat && isSword) {
                     GlStateManager.translate(0.0D, 0.2D, 0.0D);
-                }
-
-                if (isShovel) {
-                    GlStateManager.translate(0.07D, 0.0D, 0.05D);
-                    GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotate(-15.0F, 1.0F, 0.0F, 0.0F);
                 }
             }
 
@@ -859,9 +868,9 @@ public abstract class MixinItemRenderer {
         float vMin = sprite.getInterpolatedV(4.0D);
         float vMax = sprite.getInterpolatedV(12.0D);
 
-        // Match bucket.json firstperson display scale (0.68) and centered model space [0..1]
+        // Match bucket.json firstperson display scale (0.58) and centered model space [0..1]
         GlStateManager.pushMatrix();
-        GlStateManager.scale(0.68F, 0.68F, 0.68F);
+        GlStateManager.scale(0.58F, 0.58F, 0.58F);
         GlStateManager.translate(-0.5F, -0.5F, -0.5F);
         GlStateManager.disableCull();
         GlStateManager.enableBlend();

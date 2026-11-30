@@ -25,7 +25,8 @@ public final class HoldMyItemsConfig {
     public static boolean enablePunchingAnimation = true;
     public static boolean enableInspectAnimation = true;
     public static double inspectDuration = 1.25D;
-    public static int inspectSpins = 2;
+    public static int inspectSpins = 1;
+    public static boolean enableThirdPersonAnimations = true;
 
     public static double viewmodelXOffset = 0.0D;
     public static double viewmodelYOffset = 0.0D;
@@ -106,10 +107,16 @@ public final class HoldMyItemsConfig {
             inspectSpins = config.getInt(
                 "inspectSpins",
                 "animations",
-                2,
+                1,
                 1,
                 4,
                 "Number of 360-degree spins performed during item inspect (1 - 4)"
+            );
+            enableThirdPersonAnimations = config.getBoolean(
+                "enableThirdPersonAnimations",
+                "animations",
+                true,
+                "Enable third-person character held-item poses, sprint lean, swimming, and idle breathing"
             );
 
             viewmodelXOffset = config.getFloat(

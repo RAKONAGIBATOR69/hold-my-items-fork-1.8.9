@@ -11,6 +11,7 @@ Ported from **Hold My Items - Reforged** (MIT License, by `bene2212`, original F
 - **3D Bucket Handle & Sloshing Liquid Physics**: Buckets (`bucket`, `water_bucket`, `lava_bucket`, `milk_bucket`) feature a 3D iron top handle held in the player's hand with pendulum gravity physics and real-time sloshing water, glowing lava, and milk inside.
 - **In-Game Config GUI**: Accessible via `Mods -> Hold My Items -> Config` (`HoldMyItemsGuiFactory`).
 - **CS-Style Item Spin / Inspect (`F` key)**: Press or hold the configurable inspect key (`Options -> Controls -> Hold My Items (1.8.9)`) to spin swords, tools, or any held item in your hand like a knife in CS, with configurable spin count and duration.
+- **Third-Person Character & Item Poses**: Enhanced `MixinModelBiped` animations for idle breathing, sprint lean, underwater swimming, sword blocking, item inspect, and distinct third-person carry poses for swords, axes, pickaxes, shovels, buckets, and torches.
 
 ## Building the `.jar` (Java 8 Required)
 1. Install **JDK 8** (e.g. Eclipse Temurin 8).
@@ -19,4 +20,4 @@ Ported from **Hold My Items - Reforged** (MIT License, by `bene2212`, original F
    gradle setupDecompWorkspace
    gradle build
    ```
-3. Grab the compiled mod from `build/libs/holdmyitems-reforged-1.8.9-2.0.0-1.8.9.jar` and drop it into `.minecraft/mods/` alongside Minecraft Forge `1.8.9-11.15.1.2318`.
+3. Grab the compiled mod from `build/libs/holdmyitems-reforged-1.8.9-2.0.1-1.8.9.jar` and drop it into `.minecraft/mods/` alongside Minecraft Forge `1.8.9-11.15.1.2318`.
