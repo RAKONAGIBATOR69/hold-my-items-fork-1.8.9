@@ -23,6 +23,9 @@ public final class HoldMyItemsConfig {
     public static int swingSpeed = 9;
     public static boolean enableClimbAndCrawlAnimation = true;
     public static boolean enablePunchingAnimation = true;
+    public static boolean enableInspectAnimation = true;
+    public static double inspectDuration = 1.25D;
+    public static int inspectSpins = 2;
 
     public static double viewmodelXOffset = 0.0D;
     public static double viewmodelYOffset = 0.0D;
@@ -85,6 +88,28 @@ public final class HoldMyItemsConfig {
                 "animations",
                 true,
                 "Enable or disable empty-hand punching animation"
+            );
+            enableInspectAnimation = config.getBoolean(
+                "enableInspectAnimation",
+                "animations",
+                true,
+                "Enable or disable CS-style item spin/inspect animation on key press"
+            );
+            inspectDuration = config.getFloat(
+                "inspectDuration",
+                "animations",
+                1.25F,
+                0.35F,
+                3.0F,
+                "Duration of the item inspect spin animation in seconds (0.35 - 3.0)"
+            );
+            inspectSpins = config.getInt(
+                "inspectSpins",
+                "animations",
+                2,
+                1,
+                4,
+                "Number of 360-degree spins performed during item inspect (1 - 4)"
             );
 
             viewmodelXOffset = config.getFloat(

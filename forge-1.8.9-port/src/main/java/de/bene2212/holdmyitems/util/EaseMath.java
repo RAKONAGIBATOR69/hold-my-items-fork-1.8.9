@@ -15,6 +15,20 @@ public final class EaseMath {
         return (float) ((Math.pow(2.0F * x - 2.0F, 2.0D) * ((c2 + 1.0F) * (x * 2.0F - 2.0F) + c2) + 2.0D) / 2.0D);
     }
 
+    public static float easeOutCubic(float x) {
+        float inv = 1.0F - clamp(x, 0.0F, 1.0F);
+        return 1.0F - inv * inv * inv;
+    }
+
+    public static float easeInOutCubic(float x) {
+        float t = clamp(x, 0.0F, 1.0F);
+        if (t < 0.5F) {
+            return 4.0F * t * t * t;
+        }
+        float f = -2.0F * t + 2.0F;
+        return 1.0F - (f * f * f) / 2.0F;
+    }
+
     public static float clamp(float value, float min, float max) {
         return MathHelper.clamp_float(value, min, max);
     }

@@ -7,8 +7,10 @@ Ported from **Hold My Items - Reforged** (MIT License, by `bene2212`, original F
 - **1.8.9 Sword Blocking & Use Animations**: Custom arm + sword guard pose for `EnumAction.BLOCK`, plus `EnumAction.EAT`, `EnumAction.DRINK`, and `EnumAction.BOW`.
 - **Empty-Hand Punching**: Custom `easeInOutBack` punch motion with configurable `swingSpeed` (`MixinEntityLivingBase` targeting `getArmSwingAnimationEnd`).
 - **Contextual Animations**: Ladder climbing (`isOnLadder`), underwater swimming (`isInWater`), spring-damper torch sway (`swingAngleX/Y`), squishy slime/plant bounce (`vertAngleYSlime`), and Nether Star hover pulse.
-- **3D Bucket Models & Textures**: Adapted Blockbench 3D models (`bucket.json`, `water_bucket.json`, `lava_bucket.json`, `milk_bucket.json`) converted from 1.20.1 `item/` + `firstperson_righthand` format to 1.8.9 `items/` + `firstperson` format.
+- **Distinct Tool Grips & Hand Physics**: Unique grip poses, swing arcs, and inertia weights for swords, axes, pickaxes, shovels, hoes, and throwables, plus spring-damper camera turn sway, jump/landing weight, walk bobbing, and subtle idle hand micro-motion.
+- **3D Bucket Handle & Sloshing Liquid Physics**: Buckets (`bucket`, `water_bucket`, `lava_bucket`, `milk_bucket`) feature a 3D iron top handle held in the player's hand with pendulum gravity physics and real-time sloshing water, glowing lava, and milk inside.
 - **In-Game Config GUI**: Accessible via `Mods -> Hold My Items -> Config` (`HoldMyItemsGuiFactory`).
+- **CS-Style Item Spin / Inspect (`F` key)**: Press or hold the configurable inspect key (`Options -> Controls -> Hold My Items (1.8.9)`) to spin swords, tools, or any held item in your hand like a knife in CS, with configurable spin count and duration.
 
 ## Building the `.jar` (Java 8 Required)
 1. Install **JDK 8** (e.g. Eclipse Temurin 8).
