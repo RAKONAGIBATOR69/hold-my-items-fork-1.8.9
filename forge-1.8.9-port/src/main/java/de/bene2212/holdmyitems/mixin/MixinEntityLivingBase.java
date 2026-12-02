@@ -13,6 +13,9 @@ public abstract class MixinEntityLivingBase {
 
     @ModifyConstant(method = "getArmSwingAnimationEnd", constant = @Constant(intValue = 6))
     private int modifySwingDuration(int original) {
+        if (HoldMyItemsConfig.vanillaAnimations || !HoldMyItemsConfig.enableCustomSwingSpeed) {
+            return original;
+        }
         EntityLivingBase self = (EntityLivingBase) (Object) this;
         EntityPlayerSP player = Minecraft.getMinecraft().thePlayer;
         if (player != null && self == player) {

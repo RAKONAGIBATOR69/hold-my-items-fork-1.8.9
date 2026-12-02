@@ -1,2 +1,18 @@
 key.categories.holdmyitems=Hold My Items (1.8.9)
 key.holdmyitems.inspect=Inspect / Spin Item (CS-style)
+key.holdmyitems.editor=Open Animation Editor
+
+gui.holdmyitems.mode.vanilla=Mode: Vanilla+CS
+gui.holdmyitems.mode.custom=Mode: Custom
+gui.holdmyitems.folder=Folder
+gui.holdmyitems.forge_cfg=Settings
+gui.holdmyitems.new=New
+gui.holdmyitems.copy=Copy
+gui.holdmyitems.delete=Del
+gui.holdmyitems.reset=Reset
+gui.holdmyitems.tab.keyframes=Keyframes
+gui.holdmyitems.tab.settings=Props
+gui.holdmyitems.save=Save
+gui.holdmyitems.zero=Zero Pose
+gui.holdmyitems.hold_peak=Hold at Peak (Hold F)
+gui.holdmyitems.reload=Reload From Disk

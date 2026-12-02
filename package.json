@@ -1,0 +1,13 @@
+{
+  "name": "hold-my-items-1-8-9-forge",
+  "version": "2.0.2",
+  "private": true,
+  "type": "module",
+  "description": "Minimal preview and release download server for Hold My Items 1.8.9 Forge mod",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node --check server.mjs",
+    "lint": "node --check server.mjs"
+  }
+}

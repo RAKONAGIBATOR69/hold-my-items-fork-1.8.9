@@ -18,21 +18,22 @@ public final class HoldMyItemsConfig {
 
     public static Configuration config;
 
-    public static double animationSpeed = 8.0D;
-    public static boolean enableSwimmingAnimation = true;
-    public static int swingSpeed = 9;
-    public static boolean enableClimbAndCrawlAnimation = true;
-    public static boolean enablePunchingAnimation = true;
+    // Vanilla-first by default: standard Minecraft animations play normally,
+    // and CS-style inspect animations play ONLY when pressing the bound Inspect key.
+    public static boolean vanillaAnimations = true;
     public static boolean enableInspectAnimation = true;
-    public static double inspectDuration = 1.25D;
-    public static int inspectSpins = 1;
-    public static boolean enableThirdPersonAnimations = true;
+    public static boolean enableThirdPersonInspect = true;
+    public static float inspectSpeedMultiplier = 1.0F;
+
+    // Optional custom overrides (disabled by default to preserve vanilla Minecraft feel)
+    public static boolean enableCustomSwingSpeed = false;
+    public static int swingSpeed = 6;
+    public static boolean enableThirdPersonAnimations = false;
 
     public static double viewmodelXOffset = 0.0D;
     public static double viewmodelYOffset = 0.0D;
     public static double viewmodelZOffset = 0.0D;
 
-    public static boolean mb3dCompat = false;
     public static List<String> excludedModIds = new ArrayList<String>();
     public static List<String> disabledItems = new ArrayList<String>();
 
@@ -42,7 +43,12 @@ public final class HoldMyItemsConfig {
 
     private HoldMyItemsConfig() {}
 
-    public static void init(File configFile) {
+    public static void init(File modConfigDir) {
+        File folder = new File(modConfigDir, "holdmyitems");
+        if (!folder.exists()) {
+            folder.mkdirs();
+        }
+        File configFile = new File(folder, "holdmyitems.cfg");
         if (config == null) {
             config = new Configuration(configFile);
         }
@@ -56,99 +62,76 @@ public final class HoldMyItemsConfig {
         try {
             config.load();
 
-            animationSpeed = config.getFloat(
-                "animationSpeed",
-                "animations",
-                8.0F,
-                1.0F,
-                15.0F,
-                "Choose your preferred animation speed (1.0 - 15.0)"
-            );
-            enableSwimmingAnimation = config.getBoolean(
-                "enableSwimmingAnimation",
+            vanillaAnimations = config.getBoolean(
+                "vanillaAnimations",
                 "animations",
                 true,
-                "Enable or disable swimming animation when moving underwater"
-            );
-            swingSpeed = config.getInt(
-                "swingSpeed",
-                "animations",
-                9,
-                6,
-                12,
-                "Swing animation duration in ticks (6 - 12)"
-            );
-            enableClimbAndCrawlAnimation = config.getBoolean(
-                "enableClimbAndCrawlAnimation",
-                "animations",
-                true,
-                "Enable or disable ladder climb and sneak-crawl animation"
-            );
-            enablePunchingAnimation = config.getBoolean(
-                "enablePunchingAnimation",
-                "animations",
-                true,
-                "Enable or disable empty-hand punching animation"
+                "Keep standard vanilla Minecraft animations by default (CS animations trigger only on bound Inspect key)."
             );
             enableInspectAnimation = config.getBoolean(
                 "enableInspectAnimation",
                 "animations",
                 true,
-                "Enable or disable CS-style item spin/inspect animation on key press"
+                "Enable or disable CS-style inspect animations when pressing the Inspect key."
             );
-            inspectDuration = config.getFloat(
-                "inspectDuration",
+            enableThirdPersonInspect = config.getBoolean(
+                "enableThirdPersonInspect",
                 "animations",
-                1.25F,
-                0.35F,
+                true,
+                "Raise arm cleanly in third-person view while playing CS inspect animation."
+            );
+            inspectSpeedMultiplier = config.getFloat(
+                "inspectSpeedMultiplier",
+                "animations",
+                1.0F,
+                0.25F,
                 3.0F,
-                "Duration of the item inspect spin animation in seconds (0.35 - 3.0)"
+                "Global playback speed multiplier for CS inspect animations (0.25 - 3.0)."
             );
-            inspectSpins = config.getInt(
-                "inspectSpins",
+            enableCustomSwingSpeed = config.getBoolean(
+                "enableCustomSwingSpeed",
                 "animations",
-                1,
-                1,
-                4,
-                "Number of 360-degree spins performed during item inspect (1 - 4)"
+                false,
+                "Override vanilla 6-tick swing duration (only active when vanillaAnimations is false)."
+            );
+            swingSpeed = config.getInt(
+                "swingSpeed",
+                "animations",
+                6,
+                6,
+                12,
+                "Custom swing duration in ticks (6 = vanilla)."
             );
             enableThirdPersonAnimations = config.getBoolean(
                 "enableThirdPersonAnimations",
                 "animations",
-                true,
-                "Enable third-person character held-item poses, sprint lean, swimming, and idle breathing"
+                false,
+                "Enable optional custom third-person idle/sprint/tool poses even when not inspecting."
             );
 
             viewmodelXOffset = config.getFloat(
                 "viewmodelXOffset",
                 "positions",
                 0.0F,
-                -10.0F,
-                10.0F,
-                "Viewmodel X Offset"
+                -2.0F,
+                2.0F,
+                "Viewmodel X Offset during custom/inspect animations"
             );
             viewmodelYOffset = config.getFloat(
                 "viewmodelYOffset",
                 "positions",
                 0.0F,
-                -10.0F,
-                10.0F,
-                "Viewmodel Y Offset"
+                -2.0F,
+                2.0F,
+                "Viewmodel Y Offset during custom/inspect animations"
             );
             viewmodelZOffset = config.getFloat(
                 "viewmodelZOffset",
                 "positions",
                 0.0F,
-                -10.0F,
-                10.0F,
-                "Viewmodel Z Offset"
-            );
-
-            mb3dCompat = config.getBoolean(
-                "mb3DCompat",
-                "misc",
-                false,
-                "Enable MB3D / 3D resourcepack compatibility mode"
+                -2.0F,
+                2.0F,
+                "Viewmodel Z Offset during custom/inspect animations"
             );
 
             String[] defaultMods = new String[] { "flansmod", "customnpcs" };
@@ -163,7 +146,7 @@ public final class HoldMyItemsConfig {
                 "disabledItems",
                 "itemRenderExclusions",
                 new String[0],
-                "List of items to disable custom rendering for. Supports * wildcards (e.g. 'minecraft:*_sword')."
+                "List of items to disable custom inspect animations for. Supports * wildcards (e.g. 'minecraft:*_sword')."
             ));
 
             patternsInitialized = false;
@@ -173,6 +156,14 @@ public final class HoldMyItemsConfig {
             if (config.hasChanged()) {
                 config.save();
             }
+        }
+    }
+
+    public static void setVanillaAnimations(boolean vanillaOnly) {
+        vanillaAnimations = vanillaOnly;
+        if (config != null) {
+            config.get("animations", "vanillaAnimations", true).set(vanillaOnly);
+            config.save();
         }
     }
 

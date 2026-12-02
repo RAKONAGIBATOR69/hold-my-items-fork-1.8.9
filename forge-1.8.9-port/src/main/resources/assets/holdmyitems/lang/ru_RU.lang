@@ -1,2 +1,18 @@
 key.categories.holdmyitems=Hold My Items (1.8.9)
-key.holdmyitems.inspect=Покрутить предмет (как нож в CS)
+key.holdmyitems.inspect=Осмотреть / крутить предмет (CS)
+key.holdmyitems.editor=Открыть редактор анимаций
+
+gui.holdmyitems.mode.vanilla=Режим: Ванила+CS
+gui.holdmyitems.mode.custom=Режим: Свои
+gui.holdmyitems.folder=Папка
+gui.holdmyitems.forge_cfg=Настройки
+gui.holdmyitems.new=Нов.
+gui.holdmyitems.copy=Копия
+gui.holdmyitems.delete=Удал.
+gui.holdmyitems.reset=Сброс
+gui.holdmyitems.tab.keyframes=Кадры
+gui.holdmyitems.tab.settings=Свойст.
+gui.holdmyitems.save=Сохр.
+gui.holdmyitems.zero=Сброс позы
+gui.holdmyitems.hold_peak=Пауза на пике (удерж. F)
+gui.holdmyitems.reload=Перезагрузить с диска

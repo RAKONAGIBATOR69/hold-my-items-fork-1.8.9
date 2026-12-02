@@ -20,7 +20,7 @@ public class HoldMyItemsGuiFactory implements IModGuiFactory {
 
     @Override
     public Class<? extends GuiScreen> mainConfigGuiClass() {
-        return HoldMyItemsConfigScreen.class;
+        return GuiAnimationEditor.class;
     }
 
     @Override

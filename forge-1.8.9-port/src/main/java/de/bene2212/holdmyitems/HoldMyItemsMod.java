@@ -1,8 +1,13 @@
 package de.bene2212.holdmyitems;
 
+import de.bene2212.holdmyitems.animation.AnimationDefinition;
+import de.bene2212.holdmyitems.animation.AnimationStorage;
+import de.bene2212.holdmyitems.animation.AnimationTrigger;
+import de.bene2212.holdmyitems.config.GuiAnimationEditor;
 import de.bene2212.holdmyitems.config.HoldMyItemsConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
@@ -28,23 +33,34 @@ public class HoldMyItemsMod {
 
     public static final String MODID = "holdmyitems";
     public static final String NAME = "Hold My Items - Reforged (1.8.9)";
-    public static final String VERSION = "2.0.1-1.8.9";
+    public static final String VERSION = "2.0.2-1.8.9";
     public static final Logger LOGGER = LogManager.getLogger(MODID);
 
     private static double prevTime = 0.0D;
     public static double deltaTime = 0.016D;
 
     public static KeyBinding inspectKeyBinding;
+    public static KeyBinding editorKeyBinding;
+
     public static boolean inspectActive = false;
     public static float inspectProgress = 0.0F;
+    public static AnimationDefinition activeInspectDef = null;
     private static int lastSlot = -1;
+
+    // Live preview state controlled by GuiAnimationEditor
+    public static boolean editorPreviewActive = false;
+    public static boolean editorPreviewPlaying = false;
+    public static float editorPreviewProgress = 0.0F;
+    public static AnimationDefinition editorPreviewDef = null;
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        HoldMyItemsConfig.init(event.getSuggestedConfigurationFile());
+        HoldMyItemsConfig.init(event.getModConfigurationDirectory());
+        AnimationStorage.init(event.getModConfigurationDirectory());
         MinecraftForge.EVENT_BUS.register(this);
         prevTime = getHighResTimeSeconds();
-        LOGGER.info("Hold My Items Reforged (1.8.9 Forge port) initialized.");
+        LOGGER.info("Hold My Items Reforged (1.8.9 Forge port) v{} initialized. Animations dir: {}",
+            VERSION, AnimationStorage.getAnimationsDir());
     }
 
     @Mod.EventHandler
@@ -54,7 +70,24 @@ public class HoldMyItemsMod {
             Keyboard.KEY_F,
             "key.categories.holdmyitems"
         );
+        editorKeyBinding = new KeyBinding(
+            "key.holdmyitems.editor",
+            Keyboard.KEY_K,
+            "key.categories.holdmyitems"
+        );
         ClientRegistry.registerKeyBinding(inspectKeyBinding);
+        ClientRegistry.registerKeyBinding(editorKeyBinding);
+    }
+
+    public static boolean isInspectOrPreviewActive() {
+        return (inspectActive && activeInspectDef != null) || (editorPreviewActive && editorPreviewDef != null);
+    }
+
+    public static float getActiveInspectProgress() {
+        if (editorPreviewActive && editorPreviewDef != null) {
+            return editorPreviewProgress;
+        }
+        return inspectProgress;
     }
 
     @SubscribeEvent
@@ -63,9 +96,18 @@ public class HoldMyItemsMod {
             return;
         }
         Minecraft mc = Minecraft.getMinecraft();
+
+        if (editorKeyBinding != null && mc.currentScreen == null) {
+            while (editorKeyBinding.isPressed()) {
+                mc.displayGuiScreen(new GuiAnimationEditor(null));
+                return;
+            }
+        }
+
         if (mc.thePlayer == null) {
             inspectActive = false;
             inspectProgress = 0.0F;
+            activeInspectDef = null;
             lastSlot = -1;
             return;
         }
@@ -75,6 +117,7 @@ public class HoldMyItemsMod {
             lastSlot = currentSlot;
             inspectActive = false;
             inspectProgress = 0.0F;
+            activeInspectDef = null;
         }
 
         if (inspectKeyBinding != null && mc.currentScreen == null) {
@@ -85,7 +128,16 @@ public class HoldMyItemsMod {
                 if (mc.thePlayer.isUsingItem()) {
                     continue;
                 }
-                if (!inspectActive || inspectProgress > 0.10F) {
+                ItemStack held = mc.thePlayer.getHeldItem();
+                if (held != null && (HoldMyItemsConfig.isItemDisabled(held.getItem()) || HoldMyItemsConfig.isModExcluded(held.getItem()))) {
+                    continue;
+                }
+                AnimationDefinition resolved = AnimationStorage.findBestAnimation(AnimationTrigger.INSPECT_KEY, held);
+                if (resolved == null) {
+                    continue;
+                }
+                if (!inspectActive || inspectProgress > 0.08F) {
+                    activeInspectDef = resolved;
                     inspectActive = true;
                     inspectProgress = 0.0F;
                 }
@@ -103,7 +155,7 @@ public class HoldMyItemsMod {
         prevTime = currentTime;
 
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.isGamePaused()) {
+        if (mc.isGamePaused() && !(mc.currentScreen instanceof GuiAnimationEditor)) {
             deltaTime = 0.0D;
         } else {
             if (deltaTime < 0.0D) {
@@ -112,22 +164,34 @@ public class HoldMyItemsMod {
             deltaTime = Math.min(0.05D, deltaTime);
         }
 
+        if (editorPreviewActive && editorPreviewPlaying && editorPreviewDef != null) {
+            double dur = Math.max(0.20D, editorPreviewDef.durationSeconds / Math.max(0.25F, HoldMyItemsConfig.inspectSpeedMultiplier));
+            editorPreviewProgress += (float) (deltaTime / dur);
+            if (editorPreviewProgress >= 1.0F) {
+                editorPreviewProgress -= 1.0F;
+            }
+        }
+
         if (inspectActive) {
-            if (mc.thePlayer == null || mc.thePlayer.isUsingItem() || mc.thePlayer.swingProgress > 0.0F) {
+            if (mc.thePlayer == null || mc.thePlayer.isUsingItem() || mc.thePlayer.swingProgress > 0.0F || activeInspectDef == null) {
                 inspectActive = false;
                 inspectProgress = 0.0F;
+                activeInspectDef = null;
             } else if (!mc.isGamePaused()) {
-                double duration = Math.max(0.35D, HoldMyItemsConfig.inspectDuration);
-                boolean holdingAtInspectPeak = inspectKeyBinding != null
+                double duration = Math.max(0.20D, activeInspectDef.durationSeconds / Math.max(0.25F, HoldMyItemsConfig.inspectSpeedMultiplier));
+                float peak = activeInspectDef.peakTime;
+                boolean holdingAtPeak = activeInspectDef.holdAtPeak
+                    && inspectKeyBinding != null
                     && inspectKeyBinding.isKeyDown()
-                    && inspectProgress >= 0.48F
-                    && inspectProgress <= 0.56F;
-                if (!holdingAtInspectPeak) {
+                    && inspectProgress >= peak - 0.03F
+                    && inspectProgress <= peak + 0.04F;
+                if (!holdingAtPeak) {
                     inspectProgress += (float) (deltaTime / duration);
                 }
                 if (inspectProgress >= 1.0F) {
                     inspectActive = false;
                     inspectProgress = 0.0F;
+                    activeInspectDef = null;
                 }
             }
         }
